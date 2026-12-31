@@ -186,3 +186,12 @@ systemctl --user enable --now xr500-web.service
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## Room colors from a map snapshot
+
+The panel reads `~/.config/xr500/lay.bin` (override: `XR500_LAY_BIN`) and reloads it when it changes. It is used for display and to check split and merge requests. It is private: keep it out of the repository. To replace it:
+
+```bash
+cp NEW-lay.bin ~/.config/xr500/ && chmod 600 ~/.config/xr500/NEW-lay.bin
+ln -sfn NEW-lay.bin ~/.config/xr500/lay.bin
+```
