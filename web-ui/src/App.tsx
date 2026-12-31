@@ -509,6 +509,7 @@ export default function App() {
         splitLine={splitLine}
         onSetSplitLine={(line) => {
           setSplitLine(line);
+          setToolMode('rooms');
           setInspectorOpen(true);
           setInspectorTab('rooms');
         }}

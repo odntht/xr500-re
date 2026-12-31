@@ -312,7 +312,7 @@ export const RoomsPanelSection: React.FC<RoomsPanelSectionProps> = ({
             }`}
           >
             <Scissors className="h-3.5 w-3.5" />
-            {toolMode === 'split' ? 'Desenhando corte…' : 'Desenhar linha'}
+            {toolMode === 'split' ? 'Desenhando corte…' : splitLine ? 'Redesenhar linha' : 'Desenhar linha'}
           </button>
           {splitLine && (
             <button
