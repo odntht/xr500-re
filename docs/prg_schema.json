@@ -73,9 +73,19 @@
     "type": "Integer",
     "values": {}
   },
+  "18": {
+    "code": "fault",
+    "type": "Bitmap",
+    "values": {}
+  },
   "101": {
     "code": "pause",
     "type": "Boolean",
+    "values": {}
+  },
+  "102": {
+    "code": "water_mode",
+    "type": "Enum",
     "values": {}
   },
   "103": {
@@ -83,34 +93,78 @@
     "type": "Boolean",
     "values": {}
   },
-  "107": {
-    "code": "switch_disturb",
-    "type": "Boolean",
-    "values": {}
-  },
-  "112": {
-    "code": "volume_set",
-    "type": "Integer",
-    "values": {}
+  "104": {
+    "code": "request",
+    "type": "Enum",
+    "values": {
+      "range": [
+        "get_map",
+        "get_path",
+        "in_map"
+      ]
+    }
   },
   "105": {
     "code": "command",
     "type": "Raw",
     "values": {}
   },
-  "18": {
-    "code": "fault",
-    "type": "Bitmap",
+  "106": {
+    "code": "path_data",
+    "type": "Raw",
     "values": {}
+  },
+  "107": {
+    "code": "switch_disturb",
+    "type": "Boolean",
+    "values": {}
+  },
+  "108": {
+    "code": "smart_rooms",
+    "type": "Enum",
+    "values": {
+      "range": [
+        "cur_rooms",
+        "edit_rooms",
+        "segment",
+        "clear_rooms",
+        "save_rooms"
+      ]
+    }
   },
   "109": {
     "code": "rooms_msg",
     "type": "Bitmap",
-    "values": {}
+    "values": {
+      "label": [
+        "split",
+        "merger",
+        "map",
+        "robot_cleaning",
+        "active_split",
+        "not_by_human",
+        "save_fail",
+        "split_success",
+        "merger_success",
+        "choice_no_found",
+        "count_error",
+        "choice_set_ok"
+      ]
+    }
   },
   "110": {
     "code": "break_clean",
     "type": "Boolean",
+    "values": {}
+  },
+  "111": {
+    "code": "voice_language",
+    "type": "Enum",
+    "values": {}
+  },
+  "112": {
+    "code": "volume_set",
+    "type": "Integer",
     "values": {}
   },
   "113": {
