@@ -16,6 +16,7 @@ interface HouseMapCanvasProps {
   draftPin: TargetPin | null;
   spotClean: boolean;
   onSetDraftPin: (pin: TargetPin) => void;
+  onSelectRoom: (roomId: number) => void;
   onAddNoGo: (x1: number, y1: number, x2: number, y2: number) => void;
   onAddVWall: (x1: number, y1: number, x2: number, y2: number) => void;
   selectedWallId: string | null;
@@ -72,6 +73,7 @@ export const HouseMapCanvas: React.FC<HouseMapCanvasProps> = ({
   draftPin,
   spotClean,
   onSetDraftPin,
+  onSelectRoom,
   onAddNoGo,
   onAddVWall,
   selectedWallId,
@@ -128,6 +130,8 @@ export const HouseMapCanvas: React.FC<HouseMapCanvasProps> = ({
     nogoId?: string | null;
     nogoFixedX?: number;
     nogoFixedY?: number;
+    // Room under a press in Select mode; it is selected if the pointer does not drag.
+    clickRoomId?: number | null;
   }>({
     type: 'none',
     startScreenX: 0,
@@ -1376,8 +1380,7 @@ export const HouseMapCanvas: React.FC<HouseMapCanvasProps> = ({
         return;
       }
       if (selectedNoGoId) onSelectNoGo(null);
-      // The XR500 cannot clean by room, so a click on a room only pans
-      // (double-click still renames it).
+      // A drag pans, a click selects the room, a double-click renames it.
       dragRef.current = {
         type: 'pan',
         startScreenX: sx,
@@ -1389,6 +1392,7 @@ export const HouseMapCanvas: React.FC<HouseMapCanvasProps> = ({
         curWX: w.x,
         curWY: w.y,
         brushPts: [],
+        clickRoomId: hitTestRoom(w.x, w.y)?.id ?? null,
       };
     }
   };
@@ -1448,8 +1452,12 @@ export const HouseMapCanvas: React.FC<HouseMapCanvasProps> = ({
     }
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = (e: React.MouseEvent) => {
     const drag = dragRef.current;
+    if (e.type === 'mouseup' && drag.type === 'pan' && drag.clickRoomId != null) {
+      const { sx, sy } = getLocalCoords(e);
+      if (Math.hypot(sx - drag.startScreenX, sy - drag.startScreenY) < 5) onSelectRoom(drag.clickRoomId);
+    }
     const dist = Math.hypot(drag.curWX - drag.startWX, drag.curWY - drag.startWY);
     const minDrag = isReal ? 4 : 20;
 
@@ -1515,6 +1523,7 @@ export const HouseMapCanvas: React.FC<HouseMapCanvasProps> = ({
     }
 
     dragRef.current.type = 'none';
+    dragRef.current.clickRoomId = null;
     dragRef.current.brushPts = [];
     dragRef.current.resizePlaceId = null;
     dragRef.current.wallId = null;

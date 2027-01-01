@@ -229,6 +229,7 @@ export default function App() {
         setSelectedNoGoId(null);
         setDraftZones([]);
         setDraftPin(null);
+        setPreviewRoomId(null);
         setPendingAction(null);
         setNewPlaceRect(null);
         setEditingPlace(null);
@@ -248,12 +249,14 @@ export default function App() {
   };
 
   const handleTogglePlace = useCallback((placeId: string) => {
+    setPreviewRoomId(null);
     setSelectedPlaceIds((prev) =>
       prev.includes(placeId) ? prev.filter((id) => id !== placeId) : [...prev, placeId]
     );
   }, []);
 
   const handleAddDraftZone = useCallback((zone: Omit<DraftZone, 'id'>) => {
+    setPreviewRoomId(null);
     setDraftZones((prev) => [...prev, { ...zone, id: `z-${Date.now()}` }]);
   }, []);
 
@@ -364,7 +367,17 @@ export default function App() {
   const battery = status?.battery ?? 0;
   const isCharging = status?.status === 'charging' || status?.status === 'charge_done';
 
-  const getPrimaryAction = () => {
+  const getPrimaryAction = (): { label: string; disabled?: boolean; onClick: () => void } => {
+    // The room picked last wins: picking a place, zone or pin clears it.
+    const room = previewRoomId !== null ? roomsById.get(previewRoomId) : undefined;
+    if (room) {
+      const live = mapState?.floorplan?.source === 'local_hoslam_9999';
+      return {
+        label: live ? `Limpar ${room.name}` : `Limpar ${room.name} (mapa salvo)`,
+        disabled: !live,
+        onClick: () => runWithPoopCheck(`Limpar ${room.name}`, () => executeCleanRooms([room.id], 1)),
+      };
+    }
     if (selectedPlaceIds.length > 0) {
       const picked = selectedPlaceIds
         .map((id) => placesById.get(id))
@@ -466,7 +479,15 @@ export default function App() {
         onAddDraftZone={handleAddDraftZone}
         draftPin={draftPin}
         spotClean={spotClean}
-        onSetDraftPin={setDraftPin}
+        onSetDraftPin={(pin) => {
+          setPreviewRoomId(null);
+          setDraftPin(pin);
+        }}
+        onSelectRoom={(id) => {
+          setPreviewRoomId(id);
+          setInspectorOpen(true);
+          setInspectorTab('rooms');
+        }}
         onAddNoGo={async (x1, y1, x2, y2) => {
           await api.addNoGoZone(x1, y1, x2, y2);
           const res = await api.pushNoGo().catch((e) => { pushToast(e.message); throw e; });
@@ -840,7 +861,8 @@ export default function App() {
 
           <button
             onClick={primary.onClick}
-            className="flex items-center gap-2 rounded-full bg-[#0a84ff] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_20px_rgba(10,132,255,0.4)] transition hover:bg-[#409cff] active:scale-[0.98]"
+            disabled={primary.disabled}
+            className="flex items-center gap-2 rounded-full bg-[#0a84ff] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_20px_rgba(10,132,255,0.4)] transition hover:bg-[#409cff] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#2c2c2e] disabled:text-[#8e8e93] disabled:shadow-none"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             {primary.label}

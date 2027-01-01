@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Eye,
@@ -53,6 +53,13 @@ export const RoomsPanelSection: React.FC<RoomsPanelSectionProps> = ({
   const isLiveMap = mapSource === 'local_hoslam_9999';
   const roomsById = new Map(rooms.map((r) => [r.id, r]));
   const selectedRoom = previewRoomId !== null ? roomsById.get(previewRoomId) ?? null : null;
+
+  const selectedItemRef = useRef<HTMLDivElement | null>(null);
+
+  // Keeps the selected row and its clean button on screen, also when the map made the selection.
+  useEffect(() => {
+    selectedItemRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [previewRoomId]);
 
   const [coordMode, setCoordMode] = useState<'pixel' | 'tuya'>('pixel');
   const [x1, setX1] = useState('60');
@@ -205,8 +212,8 @@ export const RoomsPanelSection: React.FC<RoomsPanelSectionProps> = ({
               const isSel = previewRoomId === r.id;
               const overlaps = r.bbox_overlap_ids ?? [];
               return (
+                <div key={r.id} ref={isSel ? selectedItemRef : undefined}>
                 <div
-                  key={r.id}
                   onClick={() => onSelectPreviewRoom(isSel ? null : r.id)}
                   className={`flex cursor-pointer items-center gap-3 px-3.5 py-2.5 transition ${
                     isSel ? 'bg-[#0a84ff]/20' : 'hover:bg-white/[0.04]'
@@ -242,49 +249,25 @@ export const RoomsPanelSection: React.FC<RoomsPanelSectionProps> = ({
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
                 </div>
+                {isSel && (
+                  <div className="bg-[#0a84ff]/20 px-3.5 pb-3">
+                    <button
+                      type="button"
+                      disabled={!isLiveMap}
+                      onClick={() => onCleanRoomBbox(r)}
+                      className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0a84ff] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#409cff] disabled:cursor-not-allowed disabled:bg-[#2c2c2e] disabled:text-[#8e8e93]"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      {isLiveMap ? 'Limpar este cômodo' : 'Indisponível (mapa salvo)'}
+                    </button>
+                  </div>
+                )}
+                </div>
               );
             })}
           </div>
         )}
       </section>
-
-      {/* Bounding Box Preview for Selected Room */}
-      {selectedRoom && (
-        <section className="ios-group space-y-2.5 p-3.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full" style={{ backgroundColor: selectedRoom.color }} />
-              <span className="text-[13.5px] font-semibold text-white">{selectedRoom.name}</span>
-              <span className="font-mono text-[11px] text-[#c7c7cc]">ID {selectedRoom.id}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => onEditRoom(selectedRoom)}
-              className="rounded-full bg-[#2c2c2e] px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-[#3a3a3c]"
-            >
-              Editar
-            </button>
-          </div>
-
-          {selectedRoom.bbox ? (
-            <div className="font-mono text-[11.5px] text-[#e5e5ea]">
-              bbox px: ({Math.round(selectedRoom.bbox[0])}, {Math.round(selectedRoom.bbox[1])}) → ({Math.round(selectedRoom.bbox[2])}, {Math.round(selectedRoom.bbox[3])})
-            </div>
-          ) : (
-            <div className="text-[12px] text-[#c7c7cc]">Bounding box indisponível para este cômodo.</div>
-          )}
-
-          <button
-            type="button"
-            disabled={!isLiveMap}
-            onClick={() => onCleanRoomBbox(selectedRoom)}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0a84ff] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#409cff] disabled:cursor-not-allowed disabled:bg-[#2c2c2e] disabled:text-[#8e8e93]"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            {isLiveMap ? 'Limpar este cômodo' : 'Indisponível (mapa salvo)'}
-          </button>
-        </section>
-      )}
 
       {/* Experimental Room Split Tool (DP 105 / 0x31) */}
       <section className="space-y-2.5 border-t border-white/[0.08] pt-4">
